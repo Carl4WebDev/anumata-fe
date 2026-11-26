@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { GraduationCap, Info, LayoutDashboard, LogOut, RefreshCw, Search, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { Database, GraduationCap, Info, LayoutDashboard, LogOut, RefreshCw, Search, ShieldCheck, Sparkles, Users } from "lucide-react";
 import AmumataLogo from "../../../shared/components/AmumataLogo";
 import { adminApi, type AdminFilter, type AdminSummary, type AdminTherapist } from "../../../shared/api/adminApi";
 import { ApiError } from "../../../shared/api/httpClient";
@@ -12,6 +12,7 @@ import AdminOverview from "../components/AdminOverview";
 import AdminSystemInfo from "../components/AdminSystemInfo";
 import DefenseQA from "../components/DefenseQA";
 import AskAmumata from "../components/AskAmumata";
+import AdminDatasets from "../components/AdminDatasets";
 
 const FILTERS: { value: AdminFilter; label: string; count: (s: AdminSummary) => number }[] = [
   { value: "pending", label: "Pending", count: (s) => s.pending },
@@ -31,7 +32,7 @@ export default function AdminPage() {
   return <AdminConsole />;
 }
 
-type AdminTab = "overview" | "therapists" | "system" | "defense" | "ask";
+type AdminTab = "overview" | "therapists" | "datasets" | "system" | "defense" | "ask";
 
 function AdminConsole() {
   const { clearUser } = useUser();
@@ -63,6 +64,7 @@ function AdminConsole() {
             [
               ["overview", "Overview", LayoutDashboard],
               ["therapists", "Therapists", Users],
+              ["datasets", "Datasets", Database],
               ["system", "System", Info],
               ["defense", "Defense Q&A", GraduationCap],
               ["ask", "Ask Amumata", Sparkles],
@@ -87,6 +89,8 @@ function AdminConsole() {
           <AdminOverview />
         ) : tab === "therapists" ? (
           <TherapistsTab />
+        ) : tab === "datasets" ? (
+          <AdminDatasets />
         ) : tab === "system" ? (
           <AdminSystemInfo />
         ) : tab === "defense" ? (

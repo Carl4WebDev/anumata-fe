@@ -67,7 +67,42 @@ export interface AdminUsage {
   failures: { notification_id: number; created_at: string; therapist_email: string }[];
 }
 
+/** One collected answer: face photos and AI readings (the voice is loaded separately). */
+export interface DatasetSample {
+  sample_id: number;
+  session_id: number;
+  /** 0-based question number. */
+  question_index: number;
+  face_photos: string[];
+  fer_emotion: string | null;
+  fer_confidence: number | null;
+  ser_emotion: string | null;
+  ser_confidence: number | null;
+  audio_bytes: number;
+  created_at: string;
+}
+
+export interface DatasetPage {
+  samples: DatasetSample[];
+  total: number;
+  page: number;
+  limit: number;
+  /** Is DATASET_COLLECTION switched on on the server? */
+  collecting: boolean;
+  /** How many samples each model read as each emotion. */
+  counts: { fer: Record<string, number>; ser: Record<string, number> };
+}
+
 export const adminApi = {
+  listDatasets(page = 1) {
+    return httpClient.get<DatasetPage>(`/api/admin/datasets?page=${page}`);
+  },
+
+  /** One sample's voice as a playable data URL. */
+  getDatasetAudio(sampleId: number) {
+    return httpClient.get<{ audio: string }>(`/api/admin/datasets/${sampleId}/audio`);
+  },
+
   usage() {
     return httpClient.get<AdminUsage>("/api/admin/usage");
   },
